@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>羽球对决 - 免费羽毛球手游</title>
+<meta name="description" content="免费羽毛球手机游戏，4大英雄，在线即玩，无需下载">
+<meta property="og:title" content="羽球对决 - 免费羽毛球手游">
+<meta property="og:description" content="4大英雄技能，挑战AI，在线即玩">
+<meta name="theme-color" content="#0f0c29">
+<!-- Google AdSense - 替换成你自己的ca-pub-XXXXXXXX -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXX" crossorigin="anonymous"></script> -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0a0818;font-family:"Arial Black",sans-serif;overflow:hidden;touch-action:none}
+#layout{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:0}
+/* 顶部广告位 */
+#ad-top{width:100%;max-width:430px;height:50px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(255,255,255,0.06)}
+#ad-top-inner{color:rgba(255,255,255,0.2);font-size:11px;letter-spacing:2px}
+/* 游戏区 */
+#gameWrap{position:relative;width:390px;max-width:100vw;flex:1;display:flex;flex-direction:column}
+/* 底部广告位 */
+#ad-bottom{width:100%;max-width:430px;height:60px;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(255,255,255,0.06)}
+#ad-bottom-inner{color:rgba(255,255,255,0.2);font-size:11px;letter-spacing:2px}
+
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:0;left:0;right:0;padding:8px 14px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:10}
+.s-box{text-align:center;min-width:70px}
+.s-label{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.5);text-transform:uppercase}
+.s-num{font-size:32px;font-weight:900;line-height:1}
+.s-vs{text-align:center;font-size:10px;color:#f0c040;letter-spacing:3px}
+.s-sets{font-size:10px;color:rgba(255,255,255,.4)}
+.s-combo{font-size:10px;color:#ff8c00;font-weight:900}
+#fb{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:900;color:#f0c040;text-shadow:0 0 20px rgba(240,192,64,.8);pointer-events:none;z-index:15;white-space:nowrap;opacity:0;transition:opacity .15s}
+#controls{position:absolute;bottom:0;left:0;right:0;height:165px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px;z-index:10}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:3px}
+.db{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:white;user-select:none;-webkit-user-select:none}
+.db:active{background:rgba(255,255,255,.28)}
+.action-col{display:flex;flex-direction:column;gap:8px;align-items:center}
+#skillBtn{position:relative;width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);color:white;font-size:10px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;font-family:inherit;user-select:none;-webkit-user-select:none}
+#skillCoolMask{position:absolute;inset:0;background:rgba(0,0,0,.65);border-radius:50%;display:none;pointer-events:none}
+.action-row{display:flex;gap:8px}
+.abt{width:52px;height:52px;border-radius:50%;border:none;color:white;font-size:9px;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;user-select:none;-webkit-user-select:none}
+#smashBtn{background:#e84545;box-shadow:0 4px 12px rgba(232,69,69,.5)}
+#lobBtn{background:#4590e8;box-shadow:0 4px 12px rgba(69,144,232,.5)}
+.overlay{position:absolute;inset:0;background:rgba(10,8,40,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;z-index:20}
+.gtitle{font-size:38px;font-weight:900;color:#f0c040;text-align:center;line-height:1.1;text-shadow:0 0 30px rgba(240,192,64,.5)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.hero-card{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 10px;cursor:pointer;text-align:center;transition:all .15s}
+.hero-card.sel{background:rgba(240,192,64,.1);border-color:#f0c040}
+.hname{font-size:13px;font-weight:900;color:white;margin-top:3px}
+.hero-card.sel .hname{color:#f0c040}
+.hdesc{font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;line-height:1.3}
+.skill-box{margin-top:7px;background:rgba(0,0,0,.3);border-radius:7px;padding:5px 7px}
+.skill-nm{font-size:11px;font-weight:700}
+.skill-dc{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+.diff-row{display:flex;gap:8px}
+.diff-btn{padding:8px 18px;border-radius:28px;border:2px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.5);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.diff-btn.sel{border-color:#f0c040;color:#f0c040;background:rgba(240,192,64,.1)}
+.gbtn{background:linear-gradient(135deg,#f0c040,#e8a010);color:#1a1a2e;border:none;padding:14px 44px;font-size:17px;font-weight:900;border-radius:50px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;box-shadow:0 4px 24px rgba(240,192,64,.45);font-family:inherit;width:100%}
+.gbtn2{background:transparent;color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.2);padding:10px 32px;font-size:13px;font-weight:700;border-radius:50px;cursor:pointer;font-family:inherit}
+.tips{font-size:11px;color:rgba(255,255,255,.28);text-align:center;line-height:1.8}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(8deg)}}
+.bounce{animation:fl 2s ease-in-out infinite;display:inline-block}
+/* Result */
+.combo-box{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 24px;text-align:center}
+.combo-label{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:2px}
+.combo-val{font-size:26px;font-weight:900;color:#f0c040}
+/* Share button */
+#shareBtn{background:linear-gradient(135deg,#25D366,#128C7E);color:white;border:none;padding:12px 32px;font-size:14px;font-weight:900;border-radius:50px;cursor:pointer;font-family:inherit;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div id="layout">
+  <!-- 顶部广告位 -->
+  <div id="ad-top">
+    <!-- AdSense自动广告会填充这里，注册后取消注释上面的script标签 -->
+    <div id="ad-top-inner">· 广告位 ·</div>
+    <!-- 真实广告代码示例:
+    <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="ca-pub-XXXXXXXX" data-ad-slot="XXXXXXXX"></ins>
+    <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+    -->
+  </div>
+
+  <div id="gameWrap">
+    <canvas id="c" width="390" height="520"></canvas>
+    <div id="hud" style="display:none">
+      <div class="s-box"><div class="s-label" id="pLabel">⚡ 我</div><div class="s-num" id="pScore" style="color:#f0c040">0</div></div>
+      <div class="s-vs">VS<br><span class="s-sets" id="sets">局 0–0</span><br><span class="s-combo" id="combo"></span></div>
+      <div class="s-box"><div class="s-label" id="aLabel">AI</div><div class="s-num" id="aScore" style="color:#e84545">0</div></div>
+    </div>
+    <div id="fb"></div>
+    <div id="controls" style="display:none">
+      <div class="dpad">
+        <div></div><div class="db" id="bu">▲</div><div></div>
+        <div class="db" id="bl">◀</div><div></div><div class="db" id="br">▶</div>
+        <div></div><div class="db" id="bd">▼</div><div></div>
+      </div>
+      <div class="action-col">
+        <button id="skillBtn">
+          <div id="skillCoolMask"></div>
+          <span id="skillIcon" style="font-size:20px">💨</span>
+          <span id="skillLabel" style="font-size:9px">技能</span>
+        </button>
+        <div class="action-row">
+          <button class="abt" id="smashBtn"><span style="font-size:15px">💥</span>SMASH</button>
+          <button class="abt" id="lobBtn"><span style="font-size:15px">🏸</span>LOB</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 英雄选择 -->
+    <div class="overlay" id="heroScr">
+      <span class="bounce" style="font-size:48px">🏸</span>
+      <div class="gtitle">羽球对决</div>
+      <div class="hero-grid" id="heroGrid"></div>
+      <div class="diff-row">
+        <button class="diff-btn sel" data-d="easy">简单</button>
+        <button class="diff-btn" data-d="normal">普通</button>
+        <button class="diff-btn" data-d="hard">困难</button>
+      </div>
+      <button class="gbtn" id="startBtn">开始战斗 ⚔️</button>
+      <div class="tips">点击球场击球 · 摇杆移动 · 技能按钮释放英雄技能</div>
+    </div>
+
+    <!-- 结算 -->
+    <div class="overlay" id="resultScr" style="display:none">
+      <div style="font-size:56px" id="resIcon">🏆</div>
+      <div class="gtitle" id="resTitle" style="font-size:26px">你赢了！</div>
+      <div style="font-size:48px;font-weight:900;color:white" id="resScore">0–0</div>
+      <div class="combo-box"><div class="combo-label">最高连击</div><div class="combo-val" id="resCombo">🔥 0</div></div>
+      <!-- 分享按钮 - 病毒式传播 -->
+      <button id="shareBtn" onclick="shareGame()">📱 分享给好友</button>
+      <button class="gbtn" id="retryBtn" style="margin-top:4px">再来一局</button>
+      <button class="gbtn2" id="heroBtn">换英雄</button>
+    </div>
+  </div>
+
+  <!-- 底部广告位 -->
+  <div id="ad-bottom">
+    <div id="ad-bottom-inner">· 广告位 ·</div>
+  </div>
+</div>
+
+<script>
+// ── 分享功能 ─────────────────────────────────────────────────
+function shareGame() {
+  const url = window.location.href;
+  const text = '🏸 我在玩羽球对决！4大英雄各有技能，免费在线玩，快来挑战我！';
+  if (navigator.share) {
+    navigator.share({ title: '羽球对决', text, url });
+  } else {
+    const wechat = `https://wa.me/?text=${encodeURIComponent(text+' '+url)}`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,'_blank');
+    navigator.clipboard?.writeText(url).then(()=>alert('链接已复制！发给好友一起玩 🏸'));
+  }
+}
+
+// ── 游戏常量 ──────────────────────────────────────────────────
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+const W=390, H=520, NET_Y=H*.5, PAD=26;
+
+const HEROES=[
+  {id:'speed',name:'闪电侠',emoji:'⚡',color:'#f0c040',glow:'#ffe066',desc:'极速移动',skill:{name:'疾风步',icon:'💨',cd:300,desc:'冲刺到球点'},stats:{spd:6.5,power:1.0},bodyColor:'#f0c040',shirtColor:'#ffe066'},
+  {id:'power',name:'钢铁锤',emoji:'🔨',color:'#e84545',glow:'#ff8080',desc:'SMASH威力×2',skill:{name:'超级扣杀',icon:'💥',cd:350,desc:'下一击威力翻倍'},stats:{spd:3.8,power:2.0},bodyColor:'#e84545',shirtColor:'#ff8080'},
+  {id:'trick',name:'幻影术士',emoji:'🌀',color:'#a855f7',glow:'#d8b4fe',desc:'球路飘忽不定',skill:{name:'幻影球',icon:'🌀',cd:280,desc:'改变球的方向'},stats:{spd:4.5,power:1.1},bodyColor:'#a855f7',shirtColor:'#d8b4fe'},
+  {id:'ice',name:'冰霜法师',emoji:'❄️',color:'#38bdf8',glow:'#bae6fd',desc:'冻结AI 2秒',skill:{name:'冰封',icon:'❄️',cd:320,desc:'冻结对手'},stats:{spd:4.0,power:1.0},bodyColor:'#38bdf8',shirtColor:'#bae6fd'},
+];
+const DIFF={easy:{spd:1.8,react:.40,err:.22,smash:.06},normal:{spd:2.8,react:.62,err:.11,smash:.22},hard:{spd:4.0,react:.85,err:.03,smash:.42}};
+
+// ── 音效 ─────────────────────────────────────────────────────
+let _ac=null;
+function getAC(){if(!_ac){try{_ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}return _ac;}
+function _tone(freq,endFreq,dur,vol,type='sine',delay=0){
+  try{const ac=getAC();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.type=type;o.connect(g);g.connect(ac.destination);
+  o.frequency.setValueAtTime(freq,t);if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.start(t);o.stop(t+dur+0.01);}catch(e){}
+}
+const SFX={
+  hit:()=>{_tone(480,240,.10,.32);_tone(800,400,.06,.12,'triangle');},
+  smash:()=>{_tone(600,80,.20,.5,'sawtooth');_tone(200,60,.18,.28,'square');},
+  lob:()=>{_tone(300,600,.18,.22);_tone(400,700,.14,.10,'triangle',.04);},
+  net:()=>{_tone(120,60,.12,.25,'square');},
+  score:()=>{[[523,.12],[659,.12],[784,.12],[1047,.20]].forEach(([f,d],i)=>_tone(f,null,d,.25,'sine',i*.11));},
+  lose:()=>{_tone(400,180,.22,.28);_tone(300,120,.20,.18,'triangle',.05);},
+  skill:()=>{_tone(280,1000,.18,.38);_tone(500,1500,.12,.15,'sine',.12);},
+};
+function sfx(n){try{SFX[n]&&SFX[n]();}catch(e){}}
+function initAudio(){getAC();try{if(_ac&&_ac.state==='suspended')_ac.resume();}catch(e){}}
+
+// ── 状态 ─────────────────────────────────────────────────────
+let heroId='speed',diff='easy',selectedHero='speed',selectedDiff='easy';
+let gs=null,keys={},btn={up:0,dn:0,lt:0,rt:0};
+let fbText='',fbTimer=null;
+
+function hero(id){return HEROES.find(h=>h.id===id)||HEROES[0];}
+function aiHId(hid){return HEROES[(HEROES.findIndex(h=>h.id===hid)+2)%HEROES.length].id;}
+
+function newGame(){
+  return{
+    player:{x:W/2,y:H*.78,swT:0,skillCD:0,trail:[]},
+    ai:{x:W/2,y:H*.20,swT:0,tx:W/2,ty:H*.20,rt:0,frozen:false,frozenT:0,skillCD:200},
+    sh:{x:W/2,y:H*.70,vx:0,vy:0,z:0,vz:0,active:false,last:'player',trail:[],bounced:false,glowing:false,glowColor:'#f0c040'},
+    pScore:0,aScore:0,pSets:0,aSets:0,smashCD:0,lobCD:0,rotAngle:0,
+    phase:'serve',server:'player',pointLock:false,heroId,combo:0,maxCombo:0,particles:[],screenShake:0,
+    aiHeroId:aiHId(heroId),
+  };
+}
+function startServe(srv){
+  const s=gs;
+  s.player.x=W/2;s.player.y=H*.78;s.player.trail=[];
+  s.ai.x=W/2;s.ai.y=H*.20;s.ai.tx=W/2;s.ai.ty=H*.20;
+  s.sh.active=false;s.sh.trail=[];s.sh.bounced=false;s.sh.z=0;s.sh.vz=0;s.sh.glowing=false;
+  s.sh.x=srv==='player'?s.player.x:s.ai.x;
+  s.sh.y=srv==='player'?s.player.y-40:s.ai.y+40;
+  s.phase='serve';s.server=srv;s.pointLock=false;s.combo=0;
+  updateHUD();
+}
+function launchServe(){
+  if(!gs||gs.phase!=='serve')return;
+  const fp=gs.server==='player',sh=gs.sh;
+  const tx=fp?gs.ai.x+(Math.random()-.5)*80:gs.player.x+(Math.random()-.5)*80;
+  const ty=fp?H*.22:H*.78;
+  const dx=tx-sh.x,dy=ty-sh.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+  sh.vx=dx/d*7.5;sh.vy=dy/d*7.5;sh.vz=7;sh.active=true;sh.last=fp?'player':'ai';gs.phase='playing';sfx('hit');
+}
+function addPtcl(x,y,color,n){for(let i=0;i<n;i++)gs.particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:1,color,size:Math.random()*4+2});}
+function showFb(txt){
+  const el=document.getElementById('fb');el.textContent=txt;el.style.opacity='1';
+  clearTimeout(fbTimer);fbTimer=setTimeout(()=>el.style.opacity='0',1100);
+}
+function hitShuttle(fp,type){
+  if(!gs)return false;
+  const h=hero(fp?gs.heroId:gs.aiHeroId),sh=gs.sh,p=fp?gs.player:gs.ai;
+  if(Math.hypot(sh.x-p.x,sh.y-p.y)>68)return false;
+  if(fp&&sh.y<NET_Y-5)return false;
+  if(!fp&&sh.y>NET_Y+5)return false;
+  const pwr=h.stats.power;
+  let spd,vz;
+  if(type==='smash'){spd=(13+Math.random()*3)*pwr;vz=2;sfx('smash');if(fp){showFb('💥 SMASH!');gs.screenShake=8;addPtcl(sh.x,sh.y,'#ff4444',12);}
+  }else if(type==='lob'){spd=5+Math.random()*2;vz=12;sfx('lob');if(fp)showFb('🏸 HIGH LOB');
+  }else{spd=(7+Math.random()*3)*pwr;vz=5+Math.random()*4;sfx('hit');}
+  if(sh.glowing){spd*=1.3;vz*=1.1;sh.glowing=false;}
+  const opp=fp?gs.ai:gs.player;
+  let tx=opp.x+(Math.random()-.5)*W*.38;
+  let ty2=fp?H*.16+Math.random()*H*.16:H*.62+Math.random()*H*.16;
+  if(fp&&gs.heroId==='trick')tx+=(Math.random()-.5)*80;
+  const dx=tx-sh.x,dy=ty2-sh.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+  sh.vx=dx/d*spd;sh.vy=dy/d*spd;sh.vz=vz;
+  sh.z=0;sh.active=true;sh.bounced=false;sh.last=fp?'player':'ai';
+  p.swT=14;gs.combo++;if(gs.combo>gs.maxCombo)gs.maxCombo=gs.combo;
+  if(fp&&gs.combo>1)showFb('🔥 '+gs.combo+' COMBO!');
+  addPtcl(sh.x,sh.y,h.color,5);updateHUD();return true;
+}
+function awardPoint(toPlayer){
+  if(!gs||gs.pointLock)return;gs.pointLock=true;gs.sh.active=false;gs.combo=0;
+  if(toPlayer){gs.pScore++;showFb('✅ 得分！');sfx('score');addPtcl(W/2,H*.6,'#f0c040',15);}
+  else{gs.aScore++;showFb('❌ 失分');sfx('lose');}
+  const chk=(p,a)=>{if((p>=21||a>=21)&&Math.abs(p-a)>=2)return p>a?'player':'ai';if(p>=30)return'player';if(a>=30)return'ai';return null;};
+  const w=chk(gs.pScore,gs.aScore);
+  if(w){
+    if(w==='player')gs.pSets++;else gs.aSets++;
+    gs.pScore=0;gs.aScore=0;
+    if(gs.pSets>=2||gs.aSets>=2){
+      gs.phase='result';setTimeout(()=>showResult(gs.pSets>gs.aSets),900);return;
+    }
+  }
+  updateHUD();gs.phase='point';setTimeout(()=>startServe(toPlayer?'player':'ai'),1200);
+}
+function useSkill(){
+  if(!gs||gs.player.skillCD>0||gs.phase!=='playing')return;
+  const h=hero(gs.heroId);gs.player.skillCD=h.skill.cd;sfx('skill');
+  showFb('✨ '+h.skill.name+'！');gs.screenShake=5;
+  if(gs.heroId==='speed'){if(gs.sh.active){gs.player.x=gs.sh.x;gs.player.y=Math.max(NET_Y+15,gs.sh.y+20);addPtcl(gs.player.x,gs.player.y,'#f0c040',12);}}
+  else if(gs.heroId==='power'){gs.sh.glowing=true;gs.sh.glowColor='#ff4444';addPtcl(gs.sh.x,gs.sh.y,'#e84545',10);}
+  else if(gs.heroId==='trick'){if(gs.sh.active){gs.sh.vx*=-.7;gs.sh.vy+=(Math.random()-.5)*4;gs.sh.glowing=true;gs.sh.glowColor='#a855f7';addPtcl(gs.sh.x,gs.sh.y,'#a855f7',10);}}
+  else if(gs.heroId==='ice'){gs.ai.frozen=true;gs.ai.frozenT=120;addPtcl(gs.ai.x,gs.ai.y,'#38bdf8',15);}
+  updateHUD();
+}
+function showResult(won){
+  document.getElementById('resIcon').textContent=won?'🏆':'😔';
+  document.getElementById('resTitle').textContent=won?'你赢了！':'AI 获胜';
+  document.getElementById('resScore').textContent=gs.pSets+'–'+gs.aSets;
+  document.getElementById('resCombo').textContent='🔥 '+gs.maxCombo;
+  document.getElementById('resultScr').style.display='flex';
+}
+function updateHUD(){
+  if(!gs)return;
+  document.getElementById('pScore').textContent=gs.pScore;
+  document.getElementById('aScore').textContent=gs.aScore;
+  document.getElementById('sets').textContent='局 '+gs.pSets+'–'+gs.aSets;
+  document.getElementById('combo').textContent=gs.combo>1?'🔥×'+gs.combo:'';
+  const h=hero(gs.heroId),pct=gs.player.skillCD>0?gs.player.skillCD/h.skill.cd:0;
+  const sb=document.getElementById('skillBtn'),mask=document.getElementById('skillCoolMask');
+  if(pct>0){mask.style.display='block';mask.style.clipPath='inset('+(pct*100)+'% 0 0 0)';document.getElementById('skillLabel').textContent='冷却中';sb.style.borderColor='rgba(255,255,255,.2)';}
+  else{mask.style.display='none';document.getElementById('skillLabel').textContent=h.skill.name;sb.style.borderColor=h.color;sb.style.boxShadow='0 0 16px '+h.glow;}
+}
+
+// ── 绘图 ─────────────────────────────────────────────────────
+function drawCourt(){
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f0c29');bg.addColorStop(.5,'#302b63');bg.addColorStop(1,'#24243e');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const cg=ctx.createLinearGradient(PAD,0,W-PAD,H);cg.addColorStop(0,'#1a4a6e');cg.addColorStop(.5,'#1e5a84');cg.addColorStop(1,'#1a4a6e');
+  ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(PAD,H*.04,W-PAD*2,H*.92,8);ctx.fill();
+  ctx.strokeStyle='rgba(100,200,255,.45)';ctx.lineWidth=1.5;ctx.strokeRect(PAD,H*.04,W-PAD*2,H*.92);
+  ctx.beginPath();ctx.moveTo(PAD,H*.17);ctx.lineTo(W-PAD,H*.17);ctx.moveTo(PAD,H*.83);ctx.lineTo(W-PAD,H*.83);ctx.moveTo(W/2,H*.04);ctx.lineTo(W/2,NET_Y-5);ctx.moveTo(W/2,NET_Y+5);ctx.lineTo(W/2,H*.96);ctx.stroke();
+  const nH=26;ctx.fillStyle='rgba(200,230,255,.65)';ctx.fillRect(PAD-4,NET_Y-nH/2,W-PAD*2+8,nH);
+  ctx.strokeStyle='rgba(150,200,255,.3)';ctx.lineWidth=1;
+  for(let i=0;i<=12;i++){const nx=PAD+(W-PAD*2)*i/12;ctx.beginPath();ctx.moveTo(nx,NET_Y-nH/2);ctx.lineTo(nx,NET_Y+nH/2);ctx.stroke();}
+  ctx.shadowColor='rgba(100,200,255,.7)';ctx.shadowBlur=7;ctx.strokeStyle='rgba(200,240,255,.9)';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(PAD-4,NET_Y-nH/2);ctx.lineTo(W-PAD+4,NET_Y-nH/2);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(200,230,255,.8)';ctx.fillRect(PAD-5,NET_Y-nH/2-9,7,nH+12);ctx.fillRect(W-PAD-2,NET_Y-nH/2-9,7,nH+12);
+}
+function drawChar(x,y,swT,fp,hid,frozen){
+  const h=hero(hid),sw=swT>0?Math.sin(swT*.5)*.7:0;
+  ctx.beginPath();ctx.ellipse(x,y+22,17,7,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();
+  ctx.fillStyle=frozen?'#90e0ff':'#1a1a2e';ctx.fillRect(x-8,y+4,7,16);ctx.fillRect(x+2,y+4,7,16);
+  ctx.fillStyle='#fff';ctx.fillRect(x-10,y+18,9,5);ctx.fillRect(x+2,y+18,9,5);
+  ctx.shadowColor=h.glow;ctx.shadowBlur=frozen?0:10;
+  ctx.fillStyle=frozen?'#b0e8ff':h.bodyColor;ctx.beginPath();ctx.roundRect(x-13,y-10,26,18,4);ctx.fill();
+  ctx.fillStyle=frozen?'#d0f0ff':h.shirtColor;ctx.fillRect(x-13,y-10,26,7);
+  ctx.shadowBlur=0;
+  ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(h.emoji,x,y-2);
+  ctx.beginPath();ctx.arc(x,y-18,11,0,Math.PI*2);ctx.fillStyle=frozen?'#c0ecff':'#f4c896';ctx.fill();
+  ctx.beginPath();ctx.arc(x,y-22,9,Math.PI,Math.PI*2);ctx.fillStyle=frozen?'#80d0ff':fp?'#3a1c0a':'#1a1a3e';ctx.fill();
+  ctx.save();ctx.translate(x+(fp?14:-14),y-5);ctx.rotate(sw+(fp?-.3:.3));
+  ctx.shadowColor=h.glow;ctx.shadowBlur=5;ctx.fillStyle='#8b6914';ctx.fillRect(-3,-19,7,21);
+  ctx.strokeStyle=h.color;ctx.lineWidth=2.8;ctx.beginPath();ctx.ellipse(0,-27,10,12,0,0,Math.PI*2);ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=.8;
+  for(let i=-8;i<=8;i+=4){ctx.beginPath();ctx.moveTo(i,-17);ctx.lineTo(i,-38);ctx.stroke();}
+  for(let i=-4;i<=4;i+=2){ctx.beginPath();ctx.moveTo(-8,-27+i*2);ctx.lineTo(8,-27+i*2);ctx.stroke();}
+  ctx.restore();
+}
+function drawShuttle(){
+  const sh=gs.sh;if(!sh.active&&gs.phase!=='serve')return;
+  const sx=sh.x,sy=sh.y-sh.z*.36;
+  sh.trail.forEach((t,i)=>{ctx.beginPath();ctx.arc(t.x,t.y,4*(i/sh.trail.length)+1,0,Math.PI*2);ctx.fillStyle=`rgba(255,220,80,${(i/sh.trail.length)*.38})`;ctx.fill();});
+  ctx.beginPath();ctx.ellipse(sh.x,sh.y,7,3,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fill();
+  if(sh.glowing){ctx.shadowColor=sh.glowColor;ctx.shadowBlur=18;}
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(gs.rotAngle*Math.PI/180);
+  for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*10,Math.sin(a)*10+8);ctx.strokeStyle=sh.glowing?sh.glowColor:'rgba(255,255,255,.88)';ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);ctx.fillStyle=sh.glowing?sh.glowColor:'#f0c040';ctx.fill();
+  ctx.restore();ctx.shadowBlur=0;
+}
+
+// ── Game Loop ─────────────────────────────────────────────────
+function gameLoop(){
+  if(!gs){requestAnimationFrame(gameLoop);return;}
+  const d=DIFF[diff];let ox=0,oy=0;
+  if(gs.screenShake>0){ox=(Math.random()-.5)*gs.screenShake;oy=(Math.random()-.5)*gs.screenShake;gs.screenShake*=.75;}
+  ctx.save();ctx.translate(ox,oy);ctx.clearRect(-10,-10,W+20,H+20);
+  drawCourt();
+  if(gs.phase==='playing'||gs.phase==='serve'){
+    const h=hero(gs.heroId),spd=h.stats.spd;
+    if((keys['ArrowLeft']||keys['a']||btn.lt)&&gs.player.x>PAD+16)gs.player.x-=spd;
+    if((keys['ArrowRight']||keys['d']||btn.rt)&&gs.player.x<W-PAD-16)gs.player.x+=spd;
+    if((keys['ArrowUp']||keys['w']||btn.up)&&gs.player.y>NET_Y+12)gs.player.y-=spd;
+    if((keys['ArrowDown']||keys['s']||btn.dn)&&gs.player.y<H-65)gs.player.y+=spd;
+    gs.player.x=Math.max(PAD+16,Math.min(W-PAD-16,gs.player.x));
+    gs.player.y=Math.max(NET_Y+12,Math.min(H-65,gs.player.y));
+    if(gs.player.swT>0)gs.player.swT--;if(gs.smashCD>0)gs.smashCD--;if(gs.lobCD>0)gs.lobCD--;
+    if(gs.player.skillCD>0){gs.player.skillCD--;updateHUD();}
+  }
+  if(gs.phase==='playing'){
+    if(gs.ai.frozen){gs.ai.frozenT--;if(gs.ai.frozenT<=0)gs.ai.frozen=false;}
+    if(!gs.ai.frozen){
+      gs.ai.rt++;const sh=gs.sh;
+      if(sh.active&&sh.last==='player'){if(gs.ai.rt>8*(1-d.react)){gs.ai.tx=sh.x+sh.vx*10+(Math.random()-.5)*W*d.err;gs.ai.ty=H*.14+Math.random()*H*.12;}}
+      else{gs.ai.tx=W/2;gs.ai.ty=H*.20;}
+      const adx=gs.ai.tx-gs.ai.x,ady=gs.ai.ty-gs.ai.y,ad=Math.sqrt(adx*adx+ady*ady)||1;
+      if(ad>3){gs.ai.x+=adx/ad*d.spd;gs.ai.y+=ady/ad*d.spd;}
+      gs.ai.x=Math.max(PAD+16,Math.min(W-PAD-16,gs.ai.x));gs.ai.y=Math.max(H*.05,Math.min(NET_Y-12,gs.ai.y));
+      if(gs.ai.swT>0)gs.ai.swT--;gs.ai.skillCD--;
+      if(gs.ai.skillCD<=0){gs.ai.skillCD=250+Math.random()*150;addPtcl(gs.ai.x,gs.ai.y,'#ff8080',6);}
+      if(sh.active&&sh.last==='player'&&sh.y<NET_Y&&sh.z<=24){
+        if(Math.hypot(sh.x-gs.ai.x,sh.y-gs.ai.y)<60){hitShuttle(false,Math.random()<d.smash?'smash':'normal');gs.ai.rt=0;}
+      }
+    }
+    const sh=gs.sh;
+    if(sh.active){
+      sh.trail.push({x:sh.x,y:sh.y-sh.z*.36});if(sh.trail.length>12)sh.trail.shift();
+      sh.x+=sh.vx;sh.y+=sh.vy;sh.z+=sh.vz;sh.vz-=.38;gs.rotAngle+=13;
+      if(sh.last==='ai'&&sh.y>NET_Y&&sh.z<=20&&Math.hypot(sh.x-gs.player.x,sh.y-gs.player.y)<34)hitShuttle(true,'normal');
+      if(sh.z<=0&&sh.vz<0){sh.z=0;sh.vz=0;if(!sh.bounced){sh.bounced=true;awardPoint(sh.y>NET_Y?sh.last==='ai':sh.last==='player');}}
+      if(sh.x<PAD-22||sh.x>W-PAD+22||sh.y<-22||sh.y>H+22)awardPoint(sh.last!=='player');
+      if(Math.abs(sh.y-NET_Y)<5&&sh.z<24){sfx('net');awardPoint(sh.last==='ai');}
+    }
+  }
+  gs.particles=gs.particles.filter(p=>p.life>0);
+  gs.particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fillStyle=p.color+Math.floor(p.life*255).toString(16).padStart(2,'0');ctx.fill();p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.life-=.04;p.vx*=.92;});
+  drawChar(gs.ai.x,gs.ai.y,gs.ai.swT,false,gs.aiHeroId,gs.ai.frozen);
+  drawChar(gs.player.x,gs.player.y,gs.player.swT,true,gs.heroId,false);
+  drawShuttle();
+  if(gs.phase==='serve'){ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('点击球场发球',W/2,H-52);}
+  ctx.restore();requestAnimationFrame(gameLoop);
+}
+
+// ── UI ────────────────────────────────────────────────────────
+function buildHeroGrid(){
+  const grid=document.getElementById('heroGrid');grid.innerHTML='';
+  HEROES.forEach(h=>{
+    const card=document.createElement('div');card.className='hero-card'+(selectedHero===h.id?' sel':'');
+    card.innerHTML=`<div style="font-size:26px">${h.emoji}</div><div class="hname">${h.name}</div><div class="hdesc">${h.desc}</div><div class="skill-box"><div class="skill-nm" style="color:${h.color}">${h.skill.icon} ${h.skill.name}</div><div class="skill-dc">${h.skill.desc}</div></div>`;
+    card.onclick=()=>{selectedHero=h.id;buildHeroGrid();};
+    grid.appendChild(card);
+  });
+}
+buildHeroGrid();
+
+document.querySelectorAll('.diff-btn').forEach(b=>{
+  b.onclick=()=>{selectedDiff=b.dataset.d;document.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');diff=selectedDiff;};
+});
+
+document.getElementById('startBtn').onclick=()=>{
+  initAudio();heroId=selectedHero;diff=selectedDiff;
+  const h=hero(heroId),ah=HEROES[(HEROES.findIndex(x=>x.id===heroId)+2)%HEROES.length];
+  document.getElementById('pLabel').textContent=h.emoji+' 我';
+  document.getElementById('pScore').style.color=h.color;
+  document.getElementById('aLabel').textContent=ah.emoji+' AI';
+  document.getElementById('aScore').style.color=ah.color;
+  document.getElementById('skillIcon').textContent=h.skill.icon;
+  document.getElementById('skillLabel').textContent=h.skill.name;
+  document.getElementById('heroScr').style.display='none';
+  document.getElementById('resultScr').style.display='none';
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('controls').style.display='flex';
+  gs=newGame();startServe('player');
+};
+document.getElementById('retryBtn').onclick=()=>{initAudio();document.getElementById('resultScr').style.display='none';gs=newGame();startServe('player');};
+document.getElementById('heroBtn').onclick=()=>{document.getElementById('resultScr').style.display='none';document.getElementById('heroScr').style.display='flex';buildHeroGrid();};
+
+// Controls
+function dp(id,dir){
+  const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();initAudio();btn[dir]=1;},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();btn[dir]=0;},{passive:false});
+  el.addEventListener('mousedown',()=>{initAudio();btn[dir]=1;});
+  el.addEventListener('mouseup',()=>btn[dir]=0);el.addEventListener('mouseleave',()=>btn[dir]=0);
+}
+dp('bu','up');dp('bd','dn');dp('bl','lt');dp('br','rt');
+canvas.addEventListener('click',()=>{initAudio();if(gs?.phase==='serve')launchServe();else if(gs?.phase==='playing')hitShuttle(true,'normal');});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(gs?.phase==='serve')launchServe();else if(gs?.phase==='playing')hitShuttle(true,'normal');},{passive:false});
+document.getElementById('skillBtn').addEventListener('touchstart',e=>{e.preventDefault();initAudio();useSkill();},{passive:false});
+document.getElementById('skillBtn').addEventListener('mousedown',()=>{initAudio();useSkill();});
+document.getElementById('smashBtn').addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(gs?.smashCD<=0){hitShuttle(true,'smash');gs.smashCD=40;}},{passive:false});
+document.getElementById('smashBtn').addEventListener('mousedown',()=>{initAudio();if(gs?.smashCD<=0){hitShuttle(true,'smash');gs.smashCD=40;}});
+document.getElementById('lobBtn').addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(gs?.lobCD<=0){hitShuttle(true,'lob');gs.lobCD=30;}},{passive:false});
+document.getElementById('lobBtn').addEventListener('mousedown',()=>{initAudio();if(gs?.lobCD<=0){hitShuttle(true,'lob');gs.lobCD=30;}});
+document.addEventListener('keydown',e=>{initAudio();keys[e.key]=true;if(e.key===' '){e.preventDefault();useSkill();}});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
